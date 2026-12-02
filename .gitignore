@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python 
+.venv/
+__pycache__/
+*.pyc
+
+# 
+.env
+.env.*
+!.env.example
+.config/dbt/
+profiles.yml
+
+# dbt
+**/target/
+**/dbt_packages/
+**/logs/
+
+# macOS
+.DS_Store

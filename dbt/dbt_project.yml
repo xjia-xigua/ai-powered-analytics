@@ -1,0 +1,10 @@
+name: ai_powered_analytics
+version: "1.0.0"
+
+profile: ai_powered_analytics
+
+model-paths: ["models"]
+
+models:
+  ai_powered_analytics:
+    +materialized: view
