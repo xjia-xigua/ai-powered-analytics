@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_order_amounts
+    description: one row represents the distinct item number and net order amount for each order
+
+    columns:
+      - name: order_id
+        description: unique id for int_order_amount table
+        data_tests:
+          - not_null
+          - unique

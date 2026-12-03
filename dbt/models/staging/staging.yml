@@ -1,0 +1,31 @@
+version: 2
+
+models:
+    - name: stg_orders
+      description: cleaned source orders table, each row represents one order
+
+      columns:
+        - name: order_id
+          description: unique id for each order
+          data_tests:
+            - not_null
+            - unique
+
+    - name: stg_order_items
+      description: cleaned source order_items table, each row represents one item within one order
+
+      columns:
+        - name: order_item_id
+          description: unique id for order_items table
+          data_tests:
+            - unique
+            - not_null
+          
+        - name: order_id
+          description: order id for each row
+          data_tests:
+            - not_null
+            - relationships:
+                arguments:
+                  to: ref('stg_orders')
+                  field: order_id

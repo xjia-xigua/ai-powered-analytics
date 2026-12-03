@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: fact orders table, one row represents one order, order placed date, staus, total order amount
+
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      
+      - name: ordered_at
+        data_tests:
+          - not_null
+      
+      - name: status
+        data_tests:
+          - not_null
+      
+      - name: item_count
+        description: total distinct items in the order, null means no item found
+        data_tests:
+          - not_null
+      
+      - name: net_order_amount
+        description: net order amount for each order
+        data_tests:
+          - not_null
+          

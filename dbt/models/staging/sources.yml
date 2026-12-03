@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    database: smooth-league-516411-m6
+    schema: raw
+    tables: 
+      - name: orders
+        description: Each row represents one order
+
+      - name: order_items
+        description: Each row represents one line item within an order
+      

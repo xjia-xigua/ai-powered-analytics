@@ -1,0 +1,39 @@
+version: 2
+
+unit_tests:
+  - name: test_order_amounts_group_by_order
+    model: int_order_amounts
+
+    given: 
+      - input: ref('stg_order_items')
+        rows:
+          - order_item_id: A-1
+            order_id: A
+            quantity: 2
+            unit_price: 30
+            discount_amount: 5
+            net_item_amount: 55
+
+          - order_item_id: A-2
+            order_id: A
+            quantity: 1
+            unit_price: 40
+            discount_amount: 5
+            net_item_amount: 35
+
+          - order_item_id: B-1
+            order_id: B
+            quantity: 1
+            unit_price: 200
+            discount_amount: 0
+            net_item_amount: 200
+
+    expect:
+      rows:
+        - order_id: A
+          item_count: 2
+          net_order_amount: 90
+
+        - order_id: B
+          item_count: 1
+          net_order_amount: 200

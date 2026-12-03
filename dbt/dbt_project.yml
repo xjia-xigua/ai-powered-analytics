@@ -4,6 +4,7 @@ version: "1.0.0"
 profile: ai_powered_analytics
 
 model-paths: ["models"]
+analysis-paths: ["analyses"]
 
 models:
   ai_powered_analytics:
