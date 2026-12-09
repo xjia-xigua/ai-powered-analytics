@@ -4,17 +4,42 @@ models:
   - name: fct_orders
     description: fact orders table, one row represents one order, order placed date, staus, total order amount
 
+    semantic_model:
+      enabled: true
+    
+    agg_time_dimension: ordered_at
+
     columns:
       - name: order_id
+        description: unique order id
+        entity: 
+          name: order
+          type: primary
         data_tests:
           - not_null
           - unique
       
+      - name: customer_id
+        description: customer who placed the order
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      
       - name: ordered_at
+        description: order placement timestamp
+        granularity: day
+        dimension: 
+          type: time
         data_tests:
           - not_null
       
       - name: status
+        description: current order status
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       
@@ -27,4 +52,40 @@ models:
         description: net order amount for each order
         data_tests:
           - not_null
-          
+
+    metrics:
+      - name: sales_revenue
+        description: net sales amount for completed orders, using the order placement timestamp
+        label: sales revenue
+        type: simple
+        agg: sum
+        expr: net_order_amount
+        filter: "{{Dimension('order__status')}} = 'completed'"
+
+      - name: completed_order_count
+        description: order count for completed orders
+        label: completed order count
+        type: simple
+        agg: count
+        expr: order_id
+        filter: "{{Dimension('order__status')}} = 'completed'"
+
+  - name: dim_customers
+    description: customer dimension with one row per customer 
+
+    columns: 
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+      - name: country
+        data_tests:
+        - not_null
+
+metrics:
+  - name: average_order_value
+    description: Average net sales amount per completed order
+    label: Average Order Value
+    type: ratio
+    numerator: sales_revenue
+    denominator: completed_order_count

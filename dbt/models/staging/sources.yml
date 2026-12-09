@@ -10,4 +10,8 @@ sources:
 
       - name: order_items
         description: Each row represents one line item within an order
+
+      - name: customers
+        description: Each row represents one customer 
+        
       

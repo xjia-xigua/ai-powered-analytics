@@ -2,6 +2,7 @@ select
     orders.order_id,
     orders.ordered_at,
     orders.status,
+    orders.customer_id,
     amounts.item_count,
     amounts.net_order_amount
 from {{ ref('stg_orders') }} as orders

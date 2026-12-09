@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: time_spine_daily
+    description: daily calendar covering the 2026 sample data period
+
+    time_spine:
+      standard_granularity_column: date_day
+    
+    columns:
+      - name: date_day
+        description: calendar date 
+        granularity: day 
+        data_tests:
+          - not_null
+          - unique
+          
