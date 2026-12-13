@@ -21,6 +21,9 @@ models:
       
       - name: customer_id
         description: customer who placed the order
+        entity:
+          name: customer
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -73,12 +76,21 @@ models:
   - name: dim_customers
     description: customer dimension with one row per customer 
 
+    semantic_model:
+      enabled: true
+
     columns: 
       - name: customer_id
+        entity:
+          name: customer
+          type: primary
         data_tests:
           - not_null
           - unique
+
       - name: country
+        dimension:
+          type: categorical
         data_tests:
         - not_null
 

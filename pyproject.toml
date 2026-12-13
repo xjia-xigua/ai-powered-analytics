@@ -8,6 +8,7 @@ dependencies = [
     "dbt-bigquery==1.12.4",
     "dbt-core==1.12.7",
     "dbt-metricflow==0.16.0",
+    "fastapi[standard]>=0.166.0",
     "pydantic>=2.14.4",
 ]
 
