@@ -12,7 +12,7 @@
 -[x] 10 Validate requested metrics and dimensions.
 -[x] 11 Manage the engine lifecycle with FastAPI lifespan.
 -[x] 12 Generate SQL through POST /explain.
-- [ ] Extract shared request validation.
-- [ ] Execute queries through POST /query.
+-[x] 13 Extract shared request validation.
+-[x] 14 Execute queries through POST /query.
 - [ ] Serialize query results into a JSON response.
 - [ ] Integrate an LLM to produce structured analytics requests.

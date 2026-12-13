@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dbt_metricflow.cli.cli_configuration import CLIConfiguration
 from fastapi import FastAPI, HTTPException, Request
+from metricflow.data_table.mf_table import MetricFlowDataTable
 from metricflow.engine.metricflow_engine import MetricFlowEngine, MetricFlowQueryRequest
 from metricflow_semantics.model.linkable_element_property import GroupByItemProperty
 from pydantic import BaseModel, ConfigDict, Field
@@ -113,12 +114,11 @@ def explain_query(
     return explain.sql_statement.sql
 
 
-@app.post("/explain")
-def validate_metric_dim_and_explain(query: MetricQueryRequest, request: Request):
-
-    available_metrics = request.app.state.available_metrics
-    engine = request.app.state.engine
-
+def validate_query(
+    query: MetricQueryRequest,
+    available_metrics: set[str],
+    engine: MetricFlowEngine,
+) -> None:
     unknown_metrics = validate_metric(available_metrics, query.metrics)
     if unknown_metrics:
         raise HTTPException(
@@ -128,13 +128,10 @@ def validate_metric_dim_and_explain(query: MetricQueryRequest, request: Request)
                 "unknown_metrics": unknown_metrics,
             },
         )
-
     available_dimensions = load_available_dimensions(
         engine=engine, input_metrics=query.metrics
     )
-
     unavailable_dims = validate_dimensions(available_dimensions, query.group_by)
-
     if unavailable_dims:
         raise HTTPException(
             status_code=422,
@@ -143,5 +140,38 @@ def validate_metric_dim_and_explain(query: MetricQueryRequest, request: Request)
                 "unavailable_dims": unavailable_dims,
             },
         )
-    sql = explain_query(engine, query)
-    return {"metrics": query.metrics, "group_by": query.group_by, "sql": sql}
+
+
+def execute_query(engine: MetricFlowEngine, query: MetricQueryRequest):
+    # 1. 使用 MetricFlowQueryRequest.create() 创建请求
+    #    与 explain_query() 中的参数映射相同
+    # 2. 调用 engine.query(mf_request)
+    # 3. 暂时返回完整结果对象
+    mf_request = MetricFlowQueryRequest.create(
+        metric_names=query.metrics, group_by_names=query.group_by
+    )
+    result = engine.query(mf_request)
+    # 3. 暂时返回完整的结果对象
+    return result
+
+
+def table_to_records(table: MetricFlowDataTable) -> list[dict]:
+    records = []
+    column_names = table.column_names
+    rows = table.rows
+    for row in rows:
+        record = dict(zip(column_names, row, strict=True))
+        records.append(record)
+    return records
+
+
+@app.post("/query")
+def query_metrics(query: MetricQueryRequest, request: Request):
+    available_metrics = request.app.state.available_metrics
+    engine = request.app.state.engine
+    validate_query(query, available_metrics, engine)
+    result = execute_query(engine, query)
+    if result.result_df is None:
+        raise RuntimeError("MetricFlow returned no result table.")
+    records = table_to_records(result.result_df)
+    return {"rows": records}

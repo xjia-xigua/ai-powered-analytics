@@ -51,3 +51,8 @@ learning:
 -explain() generates a query plan and sql without executing the query
 -metricflow can resolve common dimensions across multipul metrics
 
+
+## executing semantic queries through the api
+- added post /query to execute structured requests through metricflow
+-converted metricflow datatable rows into dictionaries 
+distinguished a missing result table from empty results set
